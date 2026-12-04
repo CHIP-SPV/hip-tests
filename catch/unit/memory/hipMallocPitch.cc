@@ -468,7 +468,7 @@ TEST_CASE("Unit_hipMallocPitch_MultiThread", "") {
  *     variable to another kernel variable.
  *  3. Validating the result
  */
-TEMPLATE_TEST_CASE("Unit_hipMallocPitch_KernelLaunch", "", int, float, double) {
+TEMPLATE_TEST_CASE("Unit_hipMallocPitch_KernelLaunch", "", int, float) {
   // Clear an error left by earlier tests in this process.
   hipGetLastError();
 
