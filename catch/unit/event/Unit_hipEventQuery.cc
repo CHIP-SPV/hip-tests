@@ -55,11 +55,11 @@ TEST_CASE("Unit_hipEventQuery_DifferentDevice") {
   {
     HIP_CHECK(hipSetDevice(0));
     HIP_CHECK(hipEventRecord(event1, stream));
-#if defined(CHIP_USE_NATIVE_VULKAN_SPIRV)
-    LaunchDelayKernel(std::chrono::milliseconds(3000), stream);
-#else
+#if HT_SPIRV && !defined(CHIP_USE_NATIVE_VULKAN_SPIRV)
     // clock64() counts atomic increments here, so 10 "ms" spins for seconds.
     LaunchDelayKernel(std::chrono::milliseconds(10), stream);
+#else
+    LaunchDelayKernel(std::chrono::milliseconds(3000), stream);
 #endif
     HIP_CHECK(hipEventRecord(event2, stream));
 
