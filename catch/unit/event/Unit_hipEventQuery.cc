@@ -55,7 +55,7 @@ TEST_CASE("Unit_hipEventQuery_DifferentDevice") {
   {
     HIP_CHECK(hipSetDevice(0));
     HIP_CHECK(hipEventRecord(event1, stream));
-    LaunchDelayKernel(std::chrono::milliseconds(3000), stream);
+    LaunchDelayKernel(std::chrono::milliseconds(10), stream);
     HIP_CHECK(hipEventRecord(event2, stream));
 
     HIP_CHECK(hipEventSynchronize(event1));
