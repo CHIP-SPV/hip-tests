@@ -21,6 +21,7 @@ THE SOFTWARE.
 
 #include <algorithm>
 #include <chrono>
+#include <cstdlib>
 #include <optional>
 
 #include <hip_test_common.hh>
@@ -170,6 +171,14 @@ inline void LaunchDelayKernel(const std::chrono::milliseconds interval, const hi
   #if HT_NVIDIA || HT_SPIRV
   HIPCHECK(hipDeviceGetAttribute(&ticks_per_ms, hipDeviceAttributeClockRate, 0));
   #endif
+  bool clock_ticks = ticks_per_ms != 0;
+#if HT_SPIRV && !defined(CHIP_ENABLE_DEVICE_PROGRAM_SCOPE_GLOBALS) && !defined(CHIP_USE_NATIVE_VULKAN_SPIRV)
+  clock_ticks = false;  // clock64() is a stub returning 0 here.
+#endif
+  if (!clock_ticks) {  // Delay would return at once.
+    HipTest::HIP_SKIP_TEST("LaunchDelayKernel cannot delay: zero clock rate or stub clock64()");
+    std::exit(0);
+  }
   Delay<<<1, 1, 0, stream>>>(interval.count(), ticks_per_ms);
 }
 
