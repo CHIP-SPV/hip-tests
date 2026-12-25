@@ -147,11 +147,9 @@ TEST_CASE("Unit_hipMemset2DAsync_MultiThread") {
   int validateCount{};
   hipStream_t stream;
 
-  auto thread_count = HipTest::getHostThreadCount(memPerThread, NUM_THREADS);
-  if (thread_count == 0) {
-    WARN("Resources not available for thread creation");
-    return;
-  }
+  // A_h and B_h are each written by their own thread.
+  const auto thread_count = std::max<size_t>(
+      HipTest::getHostThreadCount(memPerThread, NUM_THREADS), 2);
 
   std::thread *t = new std::thread[thread_count];
 
