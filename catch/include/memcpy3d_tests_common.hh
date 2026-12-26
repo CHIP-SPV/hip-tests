@@ -138,7 +138,7 @@ void Memcpy3DDeviceToHostShell(F memcpy_func, const hipStream_t kernel_stream = 
   LinearAllocGuard<int> host_alloc(LinearAllocs::hipHostMalloc,
                                    host_pitch * device_alloc.height() * device_alloc.depth());
 
-  const dim3 threads_per_block(32, 32);
+  const dim3 threads_per_block(16, 16);
   const dim3 blocks(device_alloc.width_logical() / threads_per_block.x + 1,
                     device_alloc.height() / threads_per_block.y + 1, device_alloc.depth());
   Iota<<<blocks, threads_per_block>>>(device_alloc.ptr(), device_alloc.pitch(),
@@ -200,7 +200,7 @@ void Memcpy3DDeviceToDeviceShell(F memcpy_func, hipStream_t kernel_stream = null
   LinearAllocGuard<int> host_alloc(LinearAllocs::hipHostMalloc,
                                    dst_alloc.width() * dst_alloc.height() * dst_alloc.depth());
 
-  const dim3 threads_per_block(32, 32);
+  const dim3 threads_per_block(16, 16);
   const dim3 blocks(dst_alloc.width_logical() / threads_per_block.x + 1,
                     dst_alloc.height() / threads_per_block.y + 1, dst_alloc.depth());
   // Using dst_alloc width and height to set only the elements that will be copied over to
@@ -368,7 +368,7 @@ void Memcpy3DArrayDeviceShell(F memcpy_func, const hipStream_t kernel_stream = n
   LinearAllocGuard3D<int> src_device(extent.width, extent.height, extent.depth);
   LinearAllocGuard3D<int> dst_device(extent.width, extent.height, extent.depth);
 
-  const dim3 threads_per_block(32, 32);
+  const dim3 threads_per_block(16, 16);
   const dim3 blocks(src_device.width_logical() / threads_per_block.x + 1,
                     src_device.height() / threads_per_block.y + 1, src_device.depth());
   Iota<<<blocks, threads_per_block>>>(src_device.ptr(), src_device.pitch(),
@@ -841,7 +841,7 @@ void DrvMemcpy3DArrayDeviceShell(F memcpy_func, const hipStream_t kernel_stream 
   LinearAllocGuard3D<int> src_device(extent);
   LinearAllocGuard3D<int> dst_device(extent);
 
-  const dim3 threads_per_block(32, 32);
+  const dim3 threads_per_block(16, 16);
   const dim3 blocks(src_device.width_logical() / threads_per_block.x + 1,
                     src_device.height() / threads_per_block.y + 1, src_device.depth());
   Iota<<<blocks, threads_per_block>>>(src_device.ptr(), src_device.pitch(),
