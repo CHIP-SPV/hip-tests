@@ -69,7 +69,14 @@ TEST_CASE("Unit_hipApiDynamicLoad") {
   size_t N = 1000000;
   size_t Nbytes = N * sizeof(uint32_t);
 
-  void* handle = dlopen("libamdhip64.so", RTLD_LAZY);
+#if HT_SPIRV
+  const char* library = "libCHIP.so";
+  const char* device_properties = "hipGetDevicePropertiesR0600";
+#else
+  const char* library = "libamdhip64.so";
+  const char* device_properties = "hipGetDeviceProperties";
+#endif
+  void* handle = dlopen(library, RTLD_LAZY);
   REQUIRE(handle != NULL);
 
   void* sym_hipGetDevice = dlsym(handle, "hipGetDevice");
@@ -77,7 +84,7 @@ TEST_CASE("Unit_hipApiDynamicLoad") {
   void* sym_hipMemcpyHtoD = dlsym(handle, "hipMemcpyHtoD");
   void* sym_hipMemcpyDtoH = dlsym(handle, "hipMemcpyDtoH");
   void* sym_hipModuleLoad = dlsym(handle, "hipModuleLoad");
-  void* sym_hipGetDeviceProperties = dlsym(handle, "hipGetDeviceProperties");
+  void* sym_hipGetDeviceProperties = dlsym(handle, device_properties);
   void* sym_hipModuleGetFunction = dlsym(handle, "hipModuleGetFunction");
   void* sym_hipModuleLaunchKernel = dlsym(handle, "hipModuleLaunchKernel");
 
