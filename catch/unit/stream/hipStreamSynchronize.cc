@@ -46,6 +46,17 @@ TEST_CASE("Unit_hipStreamSynchronize_UninitializedStream") {
 }
 #endif
 
+// LaunchDelayKernel must actually delay; tests relying on it are meaningless otherwise.
+TEST_CASE("Unit_LaunchDelayKernel_Delays") {
+  LaunchDelayKernel(std::chrono::milliseconds(0));  // warm up: JIT the kernel outside the timed region
+  HIP_CHECK(hipDeviceSynchronize());
+  const auto start = std::chrono::steady_clock::now();
+  LaunchDelayKernel(std::chrono::milliseconds(10));
+  HIP_CHECK(hipDeviceSynchronize());
+  // 1 ms, not 10: native Vulkan on Intel reports a placeholder clockRate and delays run short (chipStar#1734).
+  REQUIRE(std::chrono::steady_clock::now() - start >= std::chrono::milliseconds(1));
+}
+
 #if HT_AMD /* Disabled because frequency based wait is timing out on nvidia platforms */
 
 /**
