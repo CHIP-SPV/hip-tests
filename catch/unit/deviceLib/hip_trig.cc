@@ -18,6 +18,7 @@ THE SOFTWARE.
 */
 #include <hip_test_common.hh>
 #include <hip/device_functions.h>
+#include <cmath>
 #define LEN 512
 #define SIZE (LEN << 2)
 __global__ static void kernel_trig(float* In, float* sin_d,
