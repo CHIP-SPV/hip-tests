@@ -32,7 +32,6 @@ __global__ static void kernel_trig(float* In, float* sin_d,
 TEST_CASE("Unit_kernel_trigger") {
   float *In, *sin_h, *cos_h, *tan_h, *sin_ph, *cos_ph;
   float *In_d, *sin_d, *cos_d, *tan_d, *sin_pd, *cos_pd;
-  int errors = 0;
   In = new float[LEN];
   sin_h = new float[LEN];
   cos_h = new float[LEN];
@@ -65,12 +64,12 @@ TEST_CASE("Unit_kernel_trigger") {
   HIP_CHECK(hipMemcpy(cos_ph, cos_pd, SIZE, hipMemcpyDeviceToHost));
   // Validation
   for (int i = 0; i < LEN; i++) {
-    if (sin_h[i] != sin_ph[i] || cos_h[i] != cos_ph[i] || tan_h[i] *
-      cos_h[i] != sin_h[i]) {
-      errors++;
-    }
+    REQUIRE_THAT(sin_h[i], Catch::WithinULP(std::sin(In[i]), 2));
+    REQUIRE_THAT(cos_h[i], Catch::WithinULP(std::cos(In[i]), 2));
+    REQUIRE_THAT(tan_h[i], Catch::WithinULP(std::tan(In[i]), 4));
+    REQUIRE_THAT(sin_ph[i], Catch::WithinULP(std::sin(In[i]), 2));
+    REQUIRE_THAT(cos_ph[i], Catch::WithinULP(std::cos(In[i]), 2));
   }
-  REQUIRE(errors == 0);
   delete[] In;
   delete[] sin_h;
   delete[] cos_h;
