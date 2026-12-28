@@ -136,7 +136,7 @@ TEST_CASE("Unit_hipGraphAddDependencies_NegTest") {
   hipGraph_t graph;
   HIP_CHECK(hipGraphCreate(&graph, 0));
   char *A_d;
-  hipGraphNode_t memset_A;
+  hipGraphNode_t memset_A = nullptr;
   hipMemsetParams memsetParams{};
   HIP_CHECK(hipMalloc(&A_d, Nbytes));
   memset(&memsetParams, 0, sizeof(memsetParams));
@@ -146,7 +146,7 @@ TEST_CASE("Unit_hipGraphAddDependencies_NegTest") {
   memsetParams.elementSize = sizeof(char);
   memsetParams.width = Nbytes;
   memsetParams.height = 1;
-  hipGraphNode_t memcpyH2D_A;
+  hipGraphNode_t memcpyH2D_A = nullptr;
   char *A_h;
   A_h = reinterpret_cast<char*>(malloc(Nbytes));
 
