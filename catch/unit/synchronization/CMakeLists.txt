@@ -10,6 +10,15 @@ add_custom_target(memcpyInt.hsaco COMMAND ${CMAKE_CXX_COMPILER} --genco ${OFFLOA
                   ${HIP_PATH}/include -I
                   ${CMAKE_CURRENT_SOURCE_DIR}/../../include -L
                   ${HIP_PATH}/${CMAKE_INSTALL_LIBDIR}/../../include --rocm-path=${ROCM_PATH})
+else()
+add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/memcpyInt.hsaco
+                  COMMAND ${CMAKE_CXX_COMPILER} --genco ${CMAKE_CURRENT_SOURCE_DIR}/memcpyIntDevice.cpp
+                  -o ${CMAKE_CURRENT_BINARY_DIR}/memcpyInt.hsaco -I${HIP_PATH}/include
+                  DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/memcpyIntDevice.cpp ${HIP_DEVICE_TOOLCHAIN_STAMP})
+add_custom_target(memcpyInt_hsaco DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/memcpyInt.hsaco)
+if(TARGET hip_device_toolchain)
+  add_dependencies(memcpyInt_hsaco hip_device_toolchain)
+endif()
 endif()
 
 # only for AMD (not SPIR-V)
@@ -26,6 +35,8 @@ hip_add_exe_to_target(NAME synchronizationTests
                       TEST_TARGET_NAME build_tests
                       COMPILE_OPTIONS -std=c++14)
 
-if(NOT HIP_PLATFORM_IS_SPIRV)
+if(HIP_PLATFORM_IS_SPIRV)
+  add_dependencies(synchronizationTests memcpyInt_hsaco)
+else()
   add_dependencies(synchronizationTests memcpyInt.hsaco)
 endif()
